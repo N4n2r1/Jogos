@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arcade Central | Lista de Jogos</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        /* RESET E EFEITO CRT GLOBAL */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Press Start 2P', monospace;
+            background-color: #1a1a24;
+            color: #00ffcc;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Sobreposição de tela de tubo (Scanlines + Vignette + Flicker) */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.9);
+            animation: flicker 0.15s infinite;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.95; }
+            50% { opacity: 1; }
+            100% { opacity: 0.95; }
+        }
+
+        /* CABECEIRA */
+        h1 {
+            font-size: 2.5em;
+            margin-top: 40px;
+            margin-bottom: 10px;
+            color: #ff0055; 
+            text-shadow: 4px 4px 0px #4a0018, 0 0 20px #ff0055;
+            line-height: 1.5;
+            letter-spacing: 2px;
+            animation: pulse-glow 2s infinite alternate;
+        }
+
+        h2 {
+            margin-top: 10px;
+            margin-bottom: 30px;
+            font-size: 1em;
+            color: #ffcc00;
+            text-shadow: 2px 2px 0px #886600;
+        }
+
+        @keyframes pulse-glow {
+            from { text-shadow: 4px 4px 0px #4a0018, 0 0 10px #ff0055; }
+            to { text-shadow: 4px 4px 0px #4a0018, 0 0 30px #ff0055, 0 0 40px #ff0055; }
+        }
+
+        /* PAINEL DE CONTROLES (Arcade Deck) */
+        .controls {
+            background: #222;
+            padding: 25px;
+            border: 4px solid #444;
+            border-radius: 15px;
+            border-bottom-width: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.8), inset 0 5px 15px rgba(255,255,255,0.1);
+            max-width: 900px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* BOTÕES ESTILO FLIPERAMA REAL */
+        button {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            padding: 15px 20px;
+            background: #ffcc00;
+            color: #000;
+            border: 4px solid #fff;
+            border-radius: 50px; /* Bordas arredondadas para parecer um botão físico */
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 6px 0 #b38f00, 0 10px 10px rgba(0,0,0,0.5);
+            transition: all 0.1s;
+            position: relative;
+        }
+
+        button:hover {
+            background: #ffe680;
+        }
+
+        button:active {
+            transform: translateY(6px); /* O botão afunda */
+            box-shadow: 0 0px 0 #b38f00, 0 2px 2px rgba(0,0,0,0.5); /* A sombra reduz */
+        }
+
+        /* Cores variadas para os botões */
+        button:nth-child(1), button:nth-child(2) { background: #00ffcc; box-shadow: 0 6px 0 #008066, 0 10px 10px rgba(0,0,0,0.5); }
+        button:nth-child(1):active, button:nth-child(2):active { box-shadow: 0 0px 0 #008066, 0 2px 2px rgba(0,0,0,0.5); }
+        button:nth-child(3), button:nth-child(4) { background: #ff00ff; box-shadow: 0 6px 0 #800080, 0 10px 10px rgba(0,0,0,0.5); color: #fff;}
+        button:nth-child(3):active, button:nth-child(4):active { box-shadow: 0 0px 0 #800080, 0 2px 2px rgba(0,0,0,0.5); }
+        button:nth-child(5), button:nth-child(6) { background: #ff3333; box-shadow: 0 6px 0 #990000, 0 10px 10px rgba(0,0,0,0.5); color: #fff;}
+        button:nth-child(5):active, button:nth-child(6):active { box-shadow: 0 0px 0 #990000, 0 2px 2px rgba(0,0,0,0.5); }
+
+
+        /* LISTA DE JOGOS */
+        div#lista {
+            margin-top: 40px;
+            margin-bottom: 40px;
+            width: 90%;
+            max-width: 1000px;
+            border: 4px solid #00ffcc;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #00ffcc, inset 0 0 15px #00ffcc;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            gap: 25px;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* CARTUCHOS / CAPAS DOS JOGOS */
+        div.item {
+            background: #111;
+            padding: 15px;
+            border: 3px solid #ff0055;
+            border-radius: 8px;
+            box-shadow: 4px 4px 0px #4a0018;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+
+        div.item:hover {
+            transform: scale(1.05) translateY(-5px);
+            border-color: #ffcc00;
+            box-shadow: 0 10px 20px rgba(255, 204, 0, 0.4), 0 0 15px #ffcc00;
+        }
+
+        div.item h3 {
+            color: #ffcc00;
+            text-shadow: 2px 2px 0px #886600;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-top: 0;
+            margin-bottom: 15px;
+            max-width: 200px;
+            line-height: 1.4;
+        }
+
+        div.item img {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border: 2px solid #fff;
+            image-rendering: pixelated;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+
+        div.item img:hover {
+            filter: brightness(1.2) contrast(1.2);
+        }
+
+        /* MENSAGEM INSERT COIN */
+        p#mensagem {
+            font-size: 1.2em;
+            margin-top: 50px;
+            color: #39ff14;
+            text-shadow: 0 0 10px #39ff14;
+            animation: piscar 1s infinite;
+            z-index: 10;
+            position: relative;
+        }
+
+        @keyframes piscar {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* ESTILO DOS INPUTS */
+        .inputs-arcade {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 600px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .inputs-arcade input {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            padding: 15px;
+            background: #000;
+            color: #00ffcc;
+            border: 3px solid #ff0055;
+            border-radius: 5px;
+            outline: none;
+            box-shadow: inset 0 0 10px rgba(255, 0, 85, 0.5);
+            transition: all 0.2s;
+        }
+
+        .inputs-arcade input:focus {
+            border-color: #39ff14;
+            box-shadow: 0 0 15px #39ff14, inset 0 0 10px rgba(57, 255, 20, 0.5);
+            color: #39ff14;
+        }
+
+        .inputs-arcade input::placeholder {
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 MINHA LISTA DE JOGOS 🎮</h1>
+    <h2>RIANA DEV 2026 ©</h2>
+
+    <br>
+
+    <div class="inputs-arcade">
+        <input type="text" id="nome" placeholder="🎮 NOME DO JOGO">
+        <input type="text" id="urlimg" placeholder="🖼️ URL DA CAPA">
+        <input type="text" id="musicayt" placeholder="🎵 URL DA TRILHA SONORA">
+    </div>
+
+    <br>
+
+    <div class="controls">
+        <button onclick="contar()">Quantia de jogos</button>
+        <button onclick="verif()">Verificar se o jogo existe</button>
+        <button onclick="addcom()">Inserir no começo</button>
+        <button onclick="addfim()">Inserir no fim</button>
+        <button onclick="deletarfim()">Deletar o último</button>
+        <button onclick="deletarcom()">Deletar o primeiro</button>     
+    </div>
+
+    <br>
+
+    <div id="lista"></div>
+
+    <p id="mensagem">INSERT COIN...</p>
+
+    <script src="index.js"></script>
+</body>
+</html>
